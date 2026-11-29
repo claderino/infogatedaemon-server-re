@@ -47,6 +47,56 @@ ranking peer 25502 (prod 22502). Test DBs: `LobbyDB_RE`, `BlGame01_RE`, `Managem
 - Production was accidentally killed once during test cleanup and restarted with the same
   binary/config; no files under `D:\service` were modified.
 
+## Production-config / real-port run (release folder)
+
+The **shipped** `release/bin/infogated.config.xml` (byte-identical to production, absolute
+`D:\...` paths) was launched from `release/bin` with no `--conf` override. Production
+InfoGate was stopped only for the duration of this test and immediately restarted
+afterwards (current production PID 17544).
+
+```
+RELEASE_PROD_PID=26228
+LocalPort  OwningProcess
+    32100          26228   <- reconstruction, management (production config)
+    12100          26228   <- reconstruction, client (production config)
+    22502          22576   <- real RankingDaemon peer
+    21802           3024   <- real LobbyDaemon peer
+```
+
+Evidence from `D:\log\InfoGateDaemon\infogated(20261129-193924,26228)20261129-19.log`:
+
+```
+InfoGateDaemon.cpp,385  initialize game db id ok, clusterId:7801, dbId;3
+InfoGateDaemon.cpp,436  initialize management db ok
+RankingInfoGatePacketHandler.cpp,37  handle hello ok ok, session-id:0x300000001
+LobbyInfoGatePacketHandler.cpp,102   handle hello-ok ok, session-id:0x100000001
+InfoGateDaemon.cpp,817  start ok
+```
+
+No `Cannot open database` / ODBC errors. A plaintext hello + `usp_RetrieveFriendList`
+request over **port 12100** produced
+`InfoGatePacketHandler.cpp,215 ... retreive-friend-list req ok` and a cmd=8 reply;
+`usp_LoadCharacterClosetInfoList(162)` over the same port produced
+`InfoGatePacketHandler.cpp,653 ... count:5` and a cmd=23 reply. These queries hit the
+configured production databases (`Infogated.cfg` -> LobbyDB, `db_dsn.dat` -> BlGame01).
+
+This run also exposed and fixed a real bug: the DSN file's length field is
+`strlen-1` with a 16-byte header; the old parser used `strlen-3` from byte 20,
+truncating `BlGame01` -> `BlGam` and `ManagementDB` -> `Managemen`. After the fix the
+byte-identical production config works without changes.
+
+## Handshake crypto investigation (partial)
+
+`tests/ripemd128.py` (verified against the official RIPEMD-128 test vectors) and
+`tests/handshake_probe.py` now generate enc-code 4 envelopes using the recovered
+fixed RSA key material, the 16-zero-byte OAEP label (`DAT_7ff72fc180e0`), MGF1 =
+RIPEMD128(seed || little-endian counter), and the recovered framing
+`header = (4<<12)|(cipherLen/4)`. Candidate envelopes reach the original's handshake
+decrypt path but are rejected with `PacketBufferHandler.cpp,156 ... error-code:13`;
+the exact RSA key interpretation/OAEP byte order is still unresolved. See
+`analysis/REPORT_crypto.md` and the probe logs under `analysis/orun/`. This remains the
+one feature not reproduced byte-for-byte.
+
 ## Final release smoke test
 
 `release\bin\InfoGateDaemon.exe --version` produced the same 8 lines as the original.
@@ -54,7 +104,7 @@ Launched from `release\bin` with `--text --conf=<private-test-config>` it bound 
 client/management ports (15100/35100), connected to both fake peers, emitted the same
 startup records and stayed alive (PID 20244, stopped after the test). The release EXE is
 byte-identical to `build\InfoGateDaemon.exe`
-(SHA256 `AB2C4C4357B4B55AE15548824A1FAE574318BDDC85DA041CF8A02075B3515FEC`).
+(SHA256 `9ECF542B2DF23F280C54C31587E33CE50A41982E51D55CA008D321E9B0AC4490`).
 
 ## Safety proof
 

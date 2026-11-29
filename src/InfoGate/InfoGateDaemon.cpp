@@ -73,9 +73,10 @@ std::wstring ReadDsnFile(const wchar_t* path) {
         memcpy(&id, buf + off, 4);
         memcpy(&len, buf + off + 4, 4);
         off += 8;
-        if (len < 3 || off + len - 3 > n) break;
-        std::string s((const char*)buf + off, len - 3);
-        off += len - 3;
+        // The u32 is (string length - 1); the connection string starts at byte 16.
+        if (len == 0 || off + len + 1 > n) break;
+        std::string s((const char*)buf + off, len + 1);
+        off += len + 1;
         if (i == 0) {
             int w = MultiByteToWideChar(CP_ACP, 0, s.c_str(), (int)s.size(), NULL, 0);
             first.assign(w, L'\0');
