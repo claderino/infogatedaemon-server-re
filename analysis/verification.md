@@ -92,7 +92,9 @@ byte-identical production config works without changes.
 fixed RSA key material, the 16-zero-byte OAEP label (`DAT_7ff72fc180e0`), MGF1 =
 RIPEMD128(seed || little-endian counter), and the recovered framing
 `header = (4<<12)|(cipherLen/4)`. Candidate envelopes reach the original's handshake
-decrypt path but are rejected with `PacketBufferHandler.cpp,156 ... error-code:13`;
+decrypt path but are rejected with `PacketBufferHandler.cpp,156 ... error-code:13`
+(also tried exponents 3/17/257/65537, both candidate 1024/2048-bit key interpretations,
+both cipher byte orders, MGF1 counter/seed orders and digest byte orders);
 the exact RSA key interpretation/OAEP byte order is still unresolved. See
 `analysis/REPORT_crypto.md` and the probe logs under `analysis/orun/`. This remains the
 one feature not reproduced byte-for-byte.
