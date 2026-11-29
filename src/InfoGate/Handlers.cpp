@@ -82,6 +82,26 @@ u64 NextTid() {
     static u64 counter = 0x10000000;
     return ++counter;
 }
+
+// Compose a packet from a runtime format string and 8-byte vararg slots (MSVC x64 ABI).
+static void SendSlots(blood::Session* s, const std::string& fmt, const std::vector<u64>& slots) {
+    if (slots.empty()) return;
+    va_list ap = (va_list)const_cast<u64*>(slots.data());
+    blood::Session::SendPacket(s, fmt.c_str(), ap);
+}
+
+// Keep wide strings alive until the queued send has been flushed.
+static u64 StrSlot(const std::wstring& text) {
+    static std::vector<std::wstring> store;
+    store.push_back(text);
+    return (u64)store.back().c_str();
+}
+
+static u64 NumSlot(const std::wstring& text) {
+    return (u64)_wcstoui64(text.c_str(), NULL, 10);
+}
+
+static u64 NumSlot(u64 value) { return value; }
 }
 
 // --------------------------------------------------------------------------------------------
@@ -273,12 +293,13 @@ bool ClientMgr::PacketHandler(blood::Session* s, blood::Packet* p) {
             blood::Session::SendFmt(s, "hE", 18, 2);
             return true;
         }
-        std::vector<std::wstring> params;
-        params.push_back(search);
         int limit = rt->config ? rt->config->GetInt(L"search-character-count", 50) : 50;
-        params.push_back(std::to_wstring(limit));
-        params.push_back(paging);
-        if (worldId != 0) params.push_back(std::to_wstring(worldId));
+        std::vector<std::wstring> params;
+        params.push_back(std::to_wstring(limit));                 // @SearchCount
+        params.push_back(std::to_wstring((int)searchType));       // @SearchType
+        params.push_back(search);                                 // @SearchString
+        params.push_back(paging);                                 // @PagingKey
+        if (worldId != 0) params.push_back(std::to_wstring(worldId)); // @WorldID (InWorld)
         std::vector<DbRow> rows;
         int dbRet = 0;
         const wchar_t* sql = worldId
@@ -288,7 +309,25 @@ bool ClientMgr::PacketHandler(blood::Session* s, blood::Packet* p) {
         blood::LogWriteT(1, kFileClient, 0x1b9,
             L"[%s], handle search character list req ok, user-session-id:0x%I64X, search-type:%d, world-id:%d, search-string:%s, paging-key:%s",
             kTagClient, (i64)usid, (int)searchType, (int)worldId, search.c_str(), paging.c_str());
-        blood::Session::SendFmt(s, "hiC", 17, 0, (u16)rows.size());
+        // Reply format from REPORT_handlers.md: "hiCqhsshh;"
+        {
+            std::string fmt = "hiC";
+            std::vector<u64> slots;
+            slots.push_back(17);                       // cmd
+            slots.push_back(0);                        // i (version/flag)
+            slots.push_back((u16)rows.size());         // C
+            for (size_t r = 0; r < rows.size(); ++r) {
+                fmt += "qhsshh";
+                slots.push_back(NumSlot(ColsToText(rows[r].cols, 0)));   // PCID
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 1))); // WorldID
+                slots.push_back(StrSlot(ColsToText(rows[r].cols, 2)));    // WorldName
+                slots.push_back(StrSlot(ColsToText(rows[r].cols, 5)));    // CharacterName
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 3))); // Job
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 4))); // Level
+            }
+            fmt += ";";
+            SendSlots(s, fmt, slots);
+        }
         return true;
     }
     case 19: { // retrieve-character-guild-info-list: "hCqh;"
@@ -351,8 +390,26 @@ bool ClientMgr::PacketHandler(blood::Session* s, blood::Packet* p) {
         blood::LogWriteT(1, kFileClient, 0x28d,
             L"[%s], handle load-character-closet-info-list req ok, user-session-id:0x%I64X, pc-id:0x%I64X, world-id:%d, count:%d",
             kTagClient, (i64)usid, (i64)pcid, (int)world, (int)rows.size());
-        blood::Session::SendFmt(s, "hiChiQQqcq;", 23, 0, (u16)rows.size(),
-            (u16)0, 0, (u16)0, (u16)0, (u64)0, 0, (u64)0);
+        // Reply format from REPORT_handlers.md: "hiChiQQqcq;"
+        {
+            std::string fmt = "hiC";
+            std::vector<u64> slots;
+            slots.push_back(23);                       // cmd
+            slots.push_back(0);                        // i
+            slots.push_back((u16)rows.size());         // C
+            for (size_t r = 0; r < rows.size(); ++r) {
+                fmt += "hiQQqcq";
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 0))); // ClosetGroupID
+                slots.push_back((u32)NumSlot(ColsToText(rows[r].cols, 1))); // ItemDataID
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 2))); // Used
+                slots.push_back((u16)NumSlot(ColsToText(rows[r].cols, 3))); // Locked
+                slots.push_back(NumSlot(ColsToText(rows[r].cols, 4)));      // LockExpirationTime
+                slots.push_back((u8)NumSlot(ColsToText(rows[r].cols, 5)));  // TimeLimitType
+                slots.push_back(NumSlot(ColsToText(rows[r].cols, 6)));      // TimeLimitExpirationTime
+            }
+            fmt += ";";
+            SendSlots(s, fmt, slots);
+        }
         return true;
     }
     case 25:

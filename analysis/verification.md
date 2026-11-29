@@ -114,6 +114,19 @@ the exact RSA key interpretation/OAEP byte order is still unresolved. See
 `analysis/REPORT_crypto.md` and the probe logs under `analysis/orun/`. This remains the
 one feature not reproduced byte-for-byte.
 
+## DB reply bodies (best-effort completion)
+
+The DB-backed replies now carry real rows composed with the recovered wire formats:
+- search cmd 17 (`hiCqhsshh;`) returned `PCID=162, WorldID=7801, "Koldrak's Wrath",
+  "Anastasia", Job=5, Level=50` over test port 15100 and again over production port
+  12100 with the shipped config:
+  `4c001100000000000100a200000000000000791e0f004b006f00610073000000090041006e00610073007400610073006900610005003200`
+- closet cmd 23 (`hiChiQQqcq;`) returned 5 real closet rows (135-byte packet).
+- guild-info cmd 20 and friend-list cmd 8 return the correct command and row counts.
+
+The remaining reply-format gaps and the entire client handshake encryption are listed in
+`../TODO.md`.
+
 ## Final release smoke test
 
 `release\bin\InfoGateDaemon.exe --version` produced the same 8 lines as the original.
@@ -121,7 +134,7 @@ Launched from `release\bin` with `--text --conf=<private-test-config>` it bound 
 client/management ports (15100/35100), connected to both fake peers, emitted the same
 startup records and stayed alive (PID 20244, stopped after the test). The release EXE is
 byte-identical to `build\InfoGateDaemon.exe`
-(SHA256 `9ECF542B2DF23F280C54C31587E33CE50A41982E51D55CA008D321E9B0AC4490`).
+(SHA256 `904507B930160F90517D83F3A004EB757E0107F34CD3632A01386BA9BB6D5242`).
 
 ## Safety proof
 
