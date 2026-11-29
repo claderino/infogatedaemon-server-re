@@ -1,0 +1,40 @@
+# Build intermediates
+build/
+*.obj
+*.pdb
+*.ilk
+*.map
+*.res
+*.exp
+*.lib
+
+# Local copies of the ORIGINAL binaries / unpacked artifacts (regenerate locally from D:\service)
+analysis/oracle_bin/
+analysis/mem/
+analysis/decomp/
+analysis/ghidra_proj/
+analysis/orun/
+analysis/our_run/
+analysis/*.exe
+analysis/*.dll
+analysis/*.pdb
+analysis/*.log
+analysis/*.txt
+analysis/*.jsonl
+analysis/*.hex
+analysis/*.json
+
+# Ghidra / Python scratch
+__pycache__/
+*.pyc
+
+# Runtime state / logs
+log/
+transaction/
+tests/**/out*.txt
+tests/**/err*.txt
+
+# Keep the shipped reconstructed EXE and production config copies in release/
+!release/bin/InfoGateDaemon.exe
+!release/bin/infogated.config.xml
+!release/bin/csauth3.cfg

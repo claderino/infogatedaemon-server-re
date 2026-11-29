@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='infogated'>
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='D:\Service\InfoGateDaemon\'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='D:\log\InfoGateDaemon\'/>
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert' value='D:\service\DBConfig\Infogated.cfg'/>
+	<!-- [REQ] game db dsn file path -->
+	<option name='game-db-dsn-file' value='D:\service\DBConfig\db_dsn.dat'/>
+	<!-- [OPT] management db dsn file path -->
+	<option name='management-db-dsn-file' value='D:\service\DBConfig\managementd_db_dsn.dat'/>
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] infogate server id -->
+	<option name='server-id' value='10080'/>
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='0'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='2'/>
+	<!-- [OPT] interval of timer(msec) -->
+	<option name='timer-interval' value='1000'/>
+	<!-- [OPT] max time of timer(sec) -->
+	<option name='timer-max-time' value='20'/>
+	<!-- [OPT] 0 means default internal session count -->
+	<option name='max-lobby-session-count' value='50000'/>
+	<!-- [OPT] 0 means default internal session count -->
+	<option name='max-ranking-session-count' value='0'/>
+	<!-- [OPT] 0 means default public session count -->
+	<option name='max-management-session-count' value='0'/>
+	<!-- [OPT] 0 means default public session count -->
+	<option name='max-client-session-count' value='200000'/>
+	<!-- [OPT] 0 means default hash count -->
+	<option name='client-sesison-hash-count' value='0'/>
+	<!-- [OPT] number of searching character results -->
+	<option name='search-character-count' value='50'/>
+	<!-- [OPT] minimum length of searching character string -->
+	<option name='search-character-minimum-search-string-length' value='2'/>
+	<!-- [OPT] interval of world info request(msec), 0: no request -->
+	<option name='world-info-request-interval' value='5000'/>
+	<!-- [OPT] minimum of world id range -->
+	<option name='world-id-range-min' value='1'/>
+	<!-- [OPT] maximum of world id range -->
+	<option name='world-id-range-max' value='9999'/>
+	<!-- [OPT] db query timeout interval for retrieving a character guild info(sec) -->
+	<option name='retrieve-character-guild-info-db-timeout' value='10'/>
+	<!-- [OPT] interval of chat spam filter load(msec), 0: no load -->
+	<option name='chat-spam-filter-load-interval' value='600000'/>
+	<!-- [OPT] interval of game tv schedule load(msec), 0: no load -->
+	<option name='game-tv-schedule-load-interval' value='0'/>
+	<!-- [OPT] open guild recommend count, default : 100 -->
+	<option name='open-guild-recommend-count' value='100'/>
+	<!-- [OPT] open guild recommend search day, default : 2 day -->
+	<option name='open-guild-recommend-search-day' value='2'/>
+	<!-- [OPT] open guild recommend member limit count, default : 70 -->
+	<option name='open-guild-recommend-member-limit-count' value='60'/>
+	<!-- [OPT] interval of open guild recommend load(sec), default : 600 -->
+	<option name='open-guild-recommend-load-interval' value='600'/>
+	<!-- ==== network configuration ==== -->
+	<!-- [OPT] internal port -->
+	<option name='internal-port' value='22100'/>
+	<!-- [OPT] lobby ip address -->
+	<option name='lobby-address' value='127.0.0.1'/>
+	<!-- [OPT] lobby port -->
+	<option name='lobby-port' value='21802'/>
+	<!-- [OPT] ranking enable / disable(default:disable) -->
+	<option name='ranking-enable' value='yes'/>
+	<!-- [OPT] ranking ip address -->
+	<option name='ranking-address' value='127.0.0.1'/>
+	<!-- [OPT] ranking port -->
+	<option name='ranking-port' value='22502'/>
+	<!-- [OPT] management enable / disable(default:disable) -->
+	<option name='management-enable' value='yes'/>
+	<!-- [OPT] management port -->
+	<option name='management-port' value='32100'/>
+	<!-- [OPT] client port -->
+	<option name='client-port' value='12100'/>
+	<!-- [REQ] max idle time enable / disable -->
+	<option name='max-idle-time-enable' value='yes'/>
+	<!-- [OPT] disconnect after idle time -->
+	<option name='disconnect-after-idle-time' value='yes'/>
+	<!-- [OPT] max idle time -->
+	<option name='max-idle-time' value='70'/>
+</config>

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='infogated'>
+	<!-- ==== path ==== -->
+	<option name='root-path' value='0'/>
+	<option name='log-path' value='0'/>
+	<!-- ==== certification ==== -->
+	<option name='cert' value='0'/>
+	<option name='game-db-dsn-file' value='0'/>
+	<option name='management-db-dsn-file' value='0'/>
+	<!-- ==== system configuration ==== -->
+	<option name='server-id' value='0'/>
+	<option name='worker-thread' value='0'/>
+	<option name='dump-type' value='0'/>
+	<option name='timer-interval' value='0'/>
+	<option name='timer-max-time' value='0'/>
+	<option name='max-lobby-session-count' value='0'/>
+	<option name='max-ranking-session-count' value='0'/>
+	<option name='max-management-session-count' value='0'/>
+	<option name='max-client-session-count' value='0'/>
+	<option name='client-sesison-hash-count' value='0'/>
+	<option name='search-character-count' value='0'/>
+	<option name='search-character-minimum-search-string-length' value='0'/>
+	<option name='world-info-request-interval' value='0'/>
+	<option name='world-id-range-min' value='0'/>
+	<option name='world-id-range-max' value='0'/>
+	<option name='retrieve-character-guild-info-db-timeout' value='0'/>
+	<option name='chat-spam-filter-load-interval' value='0'/>
+	<option name='game-tv-schedule-load-interval' value='0'/>
+	<option name='open-guild-recommend-count' value='0'/>
+	<option name='open-guild-recommend-search-day' value='0'/>
+	<option name='open-guild-recommend-member-limit-count' value='0'/>
+	<option name='open-guild-recommend-load-interval' value='0'/>
+	<!-- ==== network configuration ==== -->
+	<option name='internal-port' value='0'/>
+	<option name='lobby-address' value='0'/>
+	<option name='lobby-port' value='0'/>
+	<option name='ranking-enable' value='no'/>
+	<option name='ranking-address' value='0'/>
+	<option name='ranking-port' value='0'/>
+	<option name='management-enable' value='no'/>
+	<option name='management-port' value='0'/>
+	<option name='client-port' value='0'/>
+	<option name='max-idle-time-enable' value='no'/>
+	<option name='disconnect-after-idle-time' value='no'/>
+	<option name='max-idle-time' value='0'/>
+</config>
