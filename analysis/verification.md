@@ -94,7 +94,14 @@ RIPEMD128(seed || little-endian counter), and the recovered framing
 `header = (4<<12)|(cipherLen/4)`. Candidate envelopes reach the original's handshake
 decrypt path but are rejected with `PacketBufferHandler.cpp,156 ... error-code:13`
 (also tried exponents 3/17/257/65537, both candidate 1024/2048-bit key interpretations,
-both cipher byte orders, MGF1 counter/seed orders and digest byte orders);
+both cipher byte orders, MGF1 counter/seed orders and digest byte orders). RSA private-key
+material was independently confirmed: the two 128-byte blobs are a 1024-bit modulus `N` and
+private exponent `d` in little-endian word order, with `pow(pow(m,65537,N),d,N)==m`.
+A final experiment (`analysis/oracle_probe.cpp` + `analysis/inject_probe.py`) tried to call
+the original's `RsaPublic::Encrypt` inside a private oracle process to obtain a known
+OAEP plaintext/ciphertext pair; the injected call crashed that private process and produced
+no sample. A captured real client enc-code-4 handshake packet (or the game client binary)
+is required to resolve the remaining OAEP/DH byte-order ambiguity;
 the exact RSA key interpretation/OAEP byte order is still unresolved. See
 `analysis/REPORT_crypto.md` and the probe logs under `analysis/orun/`. This remains the
 one feature not reproduced byte-for-byte.

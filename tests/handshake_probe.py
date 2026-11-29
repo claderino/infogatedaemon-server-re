@@ -64,7 +64,7 @@ N_BYTES = (N.bit_length() + 7) // 8
 
 def oaep_encrypt(msg, n_bytes=N_BYTES):
     em_len = ((N.bit_length() + 7) // 8 + 3) & ~3
-    h = h128(LABEL)
+    h = LABEL if os.environ.get('INFOGATE_LABEL_RAW') == '1' else h128(LABEL)
     db = h + bytes(em_len - len(msg) - 2 * HASH_LEN - 2) + b'\x01' + msg
     for nonce in range(256):
         seed = bytes(((i + nonce) % 256) + 1 for i in range(16))  # deterministic
