@@ -31,7 +31,7 @@ else:
     N = p
 if os.environ.get('INFOGATE_N64') == '1':
     N = int.from_bytes(raw[P_OFF:P_OFF + 64], KEY_ENDIAN)
-E = 0x10001
+E = int(os.environ.get('INFOGATE_E', '65537'))
 LABEL = bytes.fromhex(sys.argv[4]) if len(sys.argv) > 4 else bytes(16)
 HASH_LEN = 16
 HASH_MODE = os.environ.get('INFOGATE_HASH_MODE', 'raw')
