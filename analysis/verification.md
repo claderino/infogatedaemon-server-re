@@ -100,8 +100,16 @@ private exponent `d` in little-endian word order, with `pow(pow(m,65537,N),d,N)=
 A final experiment (`analysis/oracle_probe.cpp` + `analysis/inject_probe.py`) tried to call
 the original's `RsaPublic::Encrypt` inside a private oracle process to obtain a known
 OAEP plaintext/ciphertext pair; the injected call crashed that private process and produced
-no sample. A captured real client enc-code-4 handshake packet (or the game client binary)
-is required to resolve the remaining OAEP/DH byte-order ambiguity;
+no sample. At the user's suggestion I inspected `D:\bruh` and `D:\hy4try`. They contain real
+enc-code-4 captures (`artifacts/gate_session_10900.bin`, `gamed_7801_session_*_keyed.log`,
+`work/gate_session_10900*.pkts.json`) and prior crypto experiments (`bf.py`, `rsa_test*.py`,
+`work/knownpt.py`), but those are captures of the **game/gate daemon**, not InfoGate. I
+decrypted their 258-byte hello packets with the recovered 1024-bit `(N,d)` pair
+(`rsa_key.txt`, confirmed `pow(pow(m,65537,N),d,N)==m`) and brute-forced OAEP seed offsets,
+seed lengths, MGF1 counter orders/starts/endianness and digest byte orders
+(`analysis/brute_oaep.py`, `decode_gate10900.py`, `decode_capture.py`): none produced a
+valid `01 00 0d 00` hello or a matching label hash. A verified InfoGate client capture
+(or game client binary) is therefore still required;
 the exact RSA key interpretation/OAEP byte order is still unresolved. See
 `analysis/REPORT_crypto.md` and the probe logs under `analysis/orun/`. This remains the
 one feature not reproduced byte-for-byte.
